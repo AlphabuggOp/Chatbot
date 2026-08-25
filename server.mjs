@@ -47,5 +47,5 @@ http.createServer(async (req,res) => {
   const url = req.url === '/' ? '/index.html' : req.url.split('?')[0];
   const file = normalize(join(process.cwd(),'public',url));
   if (!file.startsWith(join(process.cwd(),'public'))) return res.writeHead(403).end();
-  try { const data=await readFile(file); res.writeHead(200,{'Content-Type':mime[extname(file)]||'application/octet-stream'});res.end(data); } catch { res.writeHead(404).end('Not found'); }
+  try { const data=await readFile(file); res.writeHead(200,{'Content-Type':mime[extname(file)]||'application/octet-stream','Cache-Control':'no-store, max-age=0'});res.end(data); } catch { res.writeHead(404).end('Not found'); }
 }).listen(port,'0.0.0.0',()=>console.log(`CodeLab running on ${port}`));
