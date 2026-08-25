@@ -5,14 +5,13 @@ import { extname, join, normalize } from 'node:path';
 const port = process.env.PORT || 3000;
 const mime = { '.html':'text/html; charset=utf-8', '.css':'text/css; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.svg':'image/svg+xml', '.json':'application/json' };
 
-async function generateWithOpenAI(message) {
-  const apiKey = process.env.OPENAI_API_KEY;
-  if (!apiKey) return null;
+async function generateWithOpenAI(message, apiKey, model) {
+  if (!apiKey) throw new Error('An OpenAI API key is required. Add one in the API key panel.');
   const instructions = `You are CodeLab, an expert frontend engineer. Build a small, beautiful, self-contained browser project from the user's request. Return ONLY valid JSON with this shape: {"reply":"short friendly summary","files":{"index.html":"...","style.css":"...","app.js":"..."}}. Include index.html and use relative local assets only. Do not use markdown fences. Keep each file concise, functional, responsive, and safe to render inside an iframe.`;
   const response = await fetch('https://api.openai.com/v1/responses', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
-    body: JSON.stringify({ model: process.env.OPENAI_MODEL || 'gpt-4.1-mini', instructions, input: message, temperature: 0.7 })
+    body: JSON.stringify({ model: model || process.env.OPENAI_MODEL || 'gpt-4.1-mini', instructions, input: message, temperature: 0.7 })
   });
   if (!response.ok) throw new Error(`OpenAI request failed: ${response.status}`);
   const payload = await response.json();
@@ -43,7 +42,7 @@ function buildReply(message) {
 
 http.createServer(async (req,res) => {
   if (req.method === 'POST' && req.url === '/api/chat') {
-    let body=''; req.on('data', d=>body+=d); req.on('end', async ()=>{ try { const {message=''}=JSON.parse(body); if (!message.trim()) throw new Error('A prompt is required'); const project = await generateWithOpenAI(message) || buildReply(message); res.writeHead(200,{'Content-Type':'application/json'}); res.end(JSON.stringify({ ...project, provider: process.env.OPENAI_API_KEY ? 'openai' : 'demo' })); } catch (error) { res.writeHead(500,{'Content-Type':'application/json'}); res.end(JSON.stringify({ error: error.message || 'Unable to build project' })); } }); return;
+    let body=''; req.on('data', d=>body+=d); req.on('end', async ()=>{ try { const {message='', apiKey='', model=''}=JSON.parse(body); if (!message.trim()) throw new Error('A prompt is required'); const project = await generateWithOpenAI(message, apiKey, model); res.writeHead(200,{'Content-Type':'application/json'}); res.end(JSON.stringify({ ...project, provider: 'openai' })); } catch (error) { res.writeHead(500,{'Content-Type':'application/json'}); res.end(JSON.stringify({ error: error.message || 'Unable to build project' })); } }); return;
   }
   const url = req.url === '/' ? '/index.html' : req.url.split('?')[0];
   const file = normalize(join(process.cwd(),'public',url));

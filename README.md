@@ -1,17 +1,20 @@
 # CodeLab
 
-An API-powered coding and preview sandbox chatbot with a glassmorphism UI.
+CodeLab is an API-powered coding agent and in-app preview sandbox.
 
-## Run locally
+## Use the app
+
+1. Start the app with `npm start` and open `http://localhost:3000`.
+2. Select **API key required** in the top bar.
+3. Enter an OpenAI API key and choose a model.
+4. Describe the project you want the agent to build.
+
+The key is kept in browser memory only for the current session: it is not written to local storage, project files, logs, or source code. For each generation request, it is posted over the app's same-origin `/api/chat` endpoint and used server-side solely for the OpenAI Responses API call. Generated HTML, CSS, and JavaScript run in the app's sandboxed preview.
+
+## Run
 
 ```bash
-export OPENAI_API_KEY="your_key_here"
-# Optional: export OPENAI_MODEL="gpt-4.1-mini"
 npm start
 ```
 
-Then open `http://localhost:3000`.
-
-The OpenAI key is read only by `server.mjs`; it is never delivered to the browser. The app calls its own relative `/api/chat` endpoint, which generates an `index.html`, `style.css`, and `app.js` project for the isolated live preview.
-
-Without `OPENAI_API_KEY`, CodeLab uses a small local demo generator so that the UI remains explorable.
+`OPENAI_MODEL` may be set on the server to change the fallback model selection, but an API key entered in the app is required to generate.
