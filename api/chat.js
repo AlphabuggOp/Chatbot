@@ -9,7 +9,7 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { message = '', apiKey = '', model = 'gpt-4.1-mini' } = req.body || {};
+    const { message = '', apiKey = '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', model = 'gpt-4.1-mini' } = req.body || {};
     if (!message.trim()) return res.status(400).json({ error: 'A prompt is required' });
     if (!apiKey.trim()) return res.status(400).json({ error: 'An OpenAI API key is required. Add one in Agent Settings.' });
 
