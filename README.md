@@ -18,3 +18,7 @@ npm start
 ```
 
 `OPENAI_MODEL` may be set on the server to change the fallback model selection, but an API key entered in the app is required to generate.
+
+## Vercel deployment
+
+`vercel.json` routes the OpenAI endpoint to the serverless function at `api/chat.js`; the static app is served from `public/`. Import the repository into Vercel or deploy with `vercel --prod`. No API key needs to be configured in Vercel because users connect their own session-only key through Agent Settings.
